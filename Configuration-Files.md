@@ -2,7 +2,7 @@ We use Config.Net (https://github.com/aloneguid/config) to store and read config
 many different storage formats, JSON is  preferred. There are some challenges with storing and retrieving configs
 for such a complex application, especially when we need good defaults, but any of these can be different for a specific install 
 at a customer site. 
-
+# Runtime Search Path
 At runtime, we need to find the config files reliably. During development, the path of the application is 
 different from the path at a client site. In a default Visual Studio environment, the executables are written to 
 
