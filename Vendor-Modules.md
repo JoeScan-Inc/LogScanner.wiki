@@ -37,6 +37,6 @@ mentioned above.
 
 # Execution 
 For completed LogModels, the engine will call the `Consume` method of this implementation on 
-a taskpool task. 
+a threadpool thread. 
 The execution order of extension points is undefined and can not be relied upon. Functions registered in this fashion are 
 executed by the default scheduler and must not modify objects on the UI thread. 
