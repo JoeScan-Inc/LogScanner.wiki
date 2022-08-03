@@ -11,19 +11,27 @@ the order of profiles is preserved, as we have the following steps:
 
 ```mermaid
 graph TD;
-    A[IScannerAdapter.AvailableProfiles<BR/><B>BufferBlock</B>]-->B[LogScannerEngine.RawDumper.DumpBlock<BR/><B>TransformBlock</B>];
+    subgraph Adapter
+    A[IScannerAdapter.AvailableProfiles<BR/><B>BufferBlock</B>];
+    end
+
     F-.->H[UI and other subscribers]
+    A-.->B
     G-.->I
-subgraph Raw Profile Flow in LogScannerEngine
-    B-->C[LogScannerEngine.UnitConverterBlock<BR/><B>TransformBlock</B>];
+   
+subgraph  LogScannerEngine
+subgraph RawProfilePipeline
+    B[LogScannerEngine.RawDumper.DumpBlock<BR/><B>TransformBlock</B>]-->C[LogScannerEngine.UnitConverterBlock<BR/><B>TransformBlock</B>];
     C-->D[LogScannerEngine.BoundingBoxBlock<BR/><B>TransformBlock</B>];
     D-->E[LogScannerEngine.FilterBlock<BR/><B>TransformBlock</B>];
      E-->F[LogScannerEngine.RawProfilesBroadcast<BR/><B>BroadcastBlock</B>];
  F-->G[LogScannerEngine.FeedToAssembler<BR/><B>ActionBlock</B>];
 end
-subgraph Raw Log Pipeline
+subgraph RawLogPipeline
    I[LogAssembler<BR/><B>BufferBlock</B>]
 end
+end
+
 ```
 
 
