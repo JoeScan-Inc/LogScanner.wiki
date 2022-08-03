@@ -6,17 +6,24 @@ The processing steps are expressed as blocks.
 
 # Connecting Blocks
 
-The LogScanner engine connects the stream of raw profiles from the hardware adapters to a pipeline of various processing (transform) and broadcast blocks. In this pipeline, 
+The LogScanner engine connects the stream of raw profiles from the hardware adapter to a pipeline of various processing (transform), broadcast and action blocks. In this pipeline, 
 the order of profiles is preserved, as we have the following steps:
- - a Bounding Box block transforms the profile by computing a 2-D bounding box
- - a Flights and Window filter transforms the profile by removing points that are outside of specific windows
- - a broadcast block that allows other components to 'see' the raw profile stream. The GUI uses this 'tee' in the pipeline 
-  to display a live view of the data. 
 
-
-
-The adapter interface `IScannerAdapter` provides a single member, `AvailableProfiles`, which acts as the source of all measured 
-profiles, i.e. the beginning of a stream. 
+```mermaid
+graph TD;
+    A[IScannerAdapter.AvailableProfiles<BR/><B>BufferBlock</B>]-->B[LogScannerEngine.RawDumper.DumpBlock<BR/><B>TransformBlock</B>];
+    F-.->H[UI and other subscribers]
+    G-.->I
+subgraph Raw Profile Flow in LogScannerEngine
+    B-->C[LogScannerEngine.UnitConverterBlock<BR/><B>TransformBlock</B>];
+    C-->D[LogScannerEngine.BoundingBoxBlock<BR/><B>TransformBlock</B>];
+    D-->E[LogScannerEngine.FilterBlock<BR/><B>TransformBlock</B>];
+     E-->F[LogScannerEngine.RawProfilesBroadcast<BR/><B>BroadcastBlock</B>];
+ F-->G[LogScannerEngine.FeedToAssembler<BR/><B>ActionBlock</B>];
+end
+subgraph Raw Log Pipeline
+   I[LogAssembler<BR/><B>BufferBlock</B>]
+end
 ```
-public BufferBlock<Profile> AvailableProfiles { get; private set; }
-```
+
+
