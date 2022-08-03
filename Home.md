@@ -26,47 +26,7 @@ principles. We can roughly separate the areas of concern:
  The 
 
 
- ### Adapter Configuration
- Each adapter is free to choose what configuration mechanism to use. The adapter configuration is where you store things
- like Cable IDs (for the JS-20/25 series) or scanhead serial numbers (for the JS-50 series), phasing, laser exposure parameters etc.
-
- For example, the ```Js25Adapter``` uses an INI file, largely based on older versions of the software: 
-    
-    [ScanThread]
-	    InternalProfileQueueLength = 10
-	    BaseAddress = 192.168.0.1
-	    EncoderUpdateIncrement = 1000
-	    MaxRequestedProfileCount = 4
-	    CableIdList = 0,1,2
-	    ParamFile = '..\..\config\param.dat'
-	    SyncMode = PulseSyncMode
-	    Pulseinterval = 5000 # in microseconds, between 200 and 5,000,000 for JS-20/25
-
-
-It is completely up to the developer to devise a mechanism to store the configuration. There is one specific aspect that needs
-some explanation, though: The following line 
-
-    builder.Register(c => new IniConfigSource("Js25Adapter.ini")).Keyed<IConfigSource>("Js25Adapter.ini").SingleInstance();
-
-is needed to tell the DI container how to resolve the constructor parameters for ```Js25Adapter```. Within LogScanner, we user
-```IConfigSource``` in many places as a generic mechanism to access data in an INI file. The DI Container needs to know which
-INI file goes with which module. We use [Named and Keyed Services](https://autofac.readthedocs.io/en/latest/advanced/keyed-services.html#named-and-keyed-services) 
-to tell Autofac which specific service to instantiate for a given constructor:
-    
-    public Js25Adapter([KeyFilter("Js25Adapter.ini")] IConfigSource config, ILogger? logger = null)
-    {
-        //...
-    }
-
-This causes Autofac to instantiate a new `IConfigSource` with the correct argument for the `Js25Adapter`. The alternative would 
-be to implement a specific subclass for the adapter configuration.
-
-The ```Js50Adapter``` uses a JSON file format. 
-
-### Adapter Logging
-LogScanner uses [NLog](https://nlog-project.org/) for low-level logging. The adapters are free to choose their own logging 
-mechanism if desired, but can participate in the logging that the LogScanner engine provides. By including an ```ILogger``` 
-argument in your constructor, the Engine's logger is automatically injected. 
+ 
 
 ### Profile Stream
 The profiles acquired by the scanheads need to be transported to the engine. We use a technology called
